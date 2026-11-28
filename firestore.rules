@@ -1,0 +1,29 @@
+rules_version = '2';
+// 접근 권한은 Firestore 의 config/access 문서로 관리합니다 (콘솔에서 직접 편집).
+//   config/access = { viewers: ["a@company.com", ...], editors: ["b@company.com", ...] }
+// viewers: 보기만, editors: 보기 + 저장. 목록에 없는 계정은 아무것도 볼 수 없습니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function access() {
+      return get(/databases/$(database)/documents/config/access).data;
+    }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isEditor() {
+      return signedIn() && request.auth.token.email in access().editors;
+    }
+    function isViewer() {
+      return signedIn() && (isEditor() || request.auth.token.email in access().viewers);
+    }
+
+    match /config/{doc} {
+      allow read: if signedIn() && doc == 'access' && isViewer();
+      allow write: if false;
+    }
+    match /{col}/{doc} {
+      allow read: if col != 'config' && isViewer();
+      allow write: if col in ['base', 'scenarios', 'added', 'meta'] && isEditor();
+    }
+  }
+}

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>본사 마진율 관리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#12171d;--surface:#1a2028;--surface2:#212935;--line:#2c3540;--line-soft:#232b34;--ink:#e6eaee;--muted:#9aa5ae;--faint:#6f7a83;
+ --accent:#6fb3d4;--accent-soft:#1d3240;--ok:#6cc08f;--ok-soft:#1a3326;--warn:#e3a94a;--warn-soft:#3a2d16;--bad:#ef7d70;--bad-soft:#3d2120;
+ --c1:#6fb3d4;--c2:#6cc08f;--c3:#bb95dc;--c4:#e3b55a;--c5:#d6a26e;--c6:#93aebb;--c7:#e88a9e;--c8:#5cc8c8;
+ --price:#6fb3d4;--cost:#e3a94a;--margin:#6cc08f;--yb:#e88a9e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:14px 'IBM Plex Sans KR',-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+a{color:var(--accent)}
+.mono,td.n,th.n{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+header.top{position:sticky;top:0;z-index:5;background:#0d1116;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header.top h1{font-size:17px;margin:0 12px 0 0;font-weight:600;color:#fff}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:7px 12px;border-radius:6px;font:inherit;color:var(--muted);cursor:pointer}
+nav.tabs button:hover{color:var(--ink);background:var(--surface)}
+nav.tabs button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.scen{margin-left:auto;display:flex;gap:6px;align-items:center}
+select,input[type=number],input[type=text]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--ink)}
+input:disabled,select:disabled{opacity:.45}
+input[type=number]{width:90px;text-align:right;font-family:'IBM Plex Mono',monospace}
+input[type=checkbox],input[type=range]{accent-color:var(--accent)}
+main{max-width:1320px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.panel>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel>header h2{font-size:15px;margin:0;font-weight:600;color:#fff}
+.panel>header h2::before{content:'';display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--hc,var(--accent));margin-right:8px;vertical-align:-1px}
+.body{padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--k,var(--accent));border-radius:10px;padding:12px 14px}
+.kpi .l{color:var(--muted);font-size:12.5px}.kpi .v{font-size:25px;font-weight:600;margin-top:4px;font-family:'IBM Plex Mono',monospace;color:var(--k,var(--ink))}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+th{background:#161c23;font-weight:500;color:var(--muted);position:sticky;top:0;cursor:pointer;border-bottom:2px solid var(--th,var(--line))}
+th.tp{--th:var(--price);color:var(--price)}th.tc{--th:var(--cost);color:var(--cost)}th.tm{--th:var(--margin);color:var(--margin)}th.ti{--th:var(--c3);color:var(--c3)}
+td.n,th.n{text-align:right}
+td.vp{color:var(--price)}td.vc{color:var(--cost)}td.vm{color:var(--margin);font-weight:600}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+tr.click{cursor:pointer}tr.click:hover td{background:#222b36}
+tr.open td{background:var(--accent-soft)!important}
+.scroll{overflow:auto}
+.muted{color:var(--muted)}.small{font-size:12px}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;background:#2a323d;color:var(--muted);margin-right:3px}
+.chip.w{background:var(--warn-soft);color:var(--warn)}.chip.b{background:var(--bad-soft);color:var(--bad)}.chip.g{background:var(--ok-soft);color:var(--ok)}.chip.a{background:var(--accent-soft);color:var(--accent)}
+.gchip{display:inline-flex;align-items:center;gap:5px}.gchip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--g)}
+.neg,td.vm.neg{color:var(--bad)}.pos{color:var(--ok)}
+.btn{font:inherit;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#0d1116;font-weight:600}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 24px}
+.form label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.form .hint{color:var(--faint);font-size:11.5px;display:block}
+fieldset{border:1px solid var(--line);border-top:3px solid var(--fc,var(--accent));border-radius:8px;padding:10px 14px;margin:0;background:#171d24}
+legend{font-weight:600;padding:0 6px;color:var(--fc,var(--accent))}
+.note{background:var(--warn-soft);color:#f2d39a;padding:8px 12px;border-radius:6px;font-size:13px;border-left:3px solid var(--warn)}
+.note.i{background:var(--accent-soft);color:#bfe0f0;border-left-color:var(--accent)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.detail td{background:#151b22!important;white-space:normal}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0d1116;font-weight:600;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+input[type=range]{width:160px}
+input.ic{width:62px;padding:3px 6px}
+label input[type=text]{min-width:180px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9}
+.dlg>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:300px;max-width:90vw}
+.cbar{display:flex;height:8px;border-radius:3px;overflow:hidden;min-width:120px;background:#2a323d}
+.cbar i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>본사 마진율 관리</h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="scen"><span class="small muted">시나리오</span><select id="scenSel"></select><span id="acct" class="small muted"></span></div>
+</header>
+<main id="app"><div class="empty">불러오는 중…</div></main>
+<div class="toast" id="toast"></div>
+<script src="firebase-config.js"></script>
+<script src="js/store.js"></script>
+<script>
+'use strict';
+/* ===== 상수 ===== */
+const TABS=[['dash','대시보드'],['items','품목 마진표'],['yb','연발 분석'],['cond','조건 설정'],['mix','수입 비중'],['cmp','시나리오 비교'],['manage','품목 관리']];
+const SUPS=['DR','SIP','LZ','HH','HD','QCC','ZB','HY','EG','유창'];
+const SUP_NOTE={DR:'대만',SIP:'중국',LZ:'중국',HH:'중국',HD:'중국',QCC:'스텐',ZB:'리벳',HY:'중국',EG:'리벳',유창:'국내'};
+const YB0={include:true,discMode:'separate',disc:0.39,extra:0.03,cust:0.03,rate:15000,eff:1,resin:2400,bandLabor:150,bandQty:4.5,etc:0.05};
+const DEFAULT_SCEN={name:'현재 (엑셀 기준)',desc:'',fx:1380,discount:0.37,extraRate:{DR:0.08},extraDefault:0.03,costUp:0,priceUp:0,qtyUp:0,
+  groupPriceUp:{},groupCostUp:{},groupQtyUp:{},supplierCostUp:{},priceMode:'list',shares:{},packMode:{},itemCond:{},target:0.35,yb:{...YB0}};
+/* ===== 상태 ===== */
+const S={tab:'dash',base:[],ybBase:[],ybP:{},added:{},excluded:[],items:[],scens:{},sid:null,db:null,pack:{status:{},manual:{}},open:null,
+  filt:{g:'',q:'',flag:'',sort:'sales',dir:-1},mix:{code:null,g:''},cmp:[],dirty:false,loaded:false,info:null,form:null,mq:''};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(v,d=1)=>v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
+const won=v=>v==null||!isFinite(v)?'–':Math.round(v).toLocaleString('ko-KR');
+const uk=v=>v==null||!isFinite(v)?'–':(v/1e8).toFixed(1)+'억';
+const f2=v=>v==null||!isFinite(v)?'–':(+v).toFixed(2);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+const scen=()=>S.scens[S.sid]||DEFAULT_SCEN;
+const groupsOf=()=>[...new Set(S.items.map(i=>i.g))];
+const PAL=['#6fb3d4','#6cc08f','#bb95dc','#e3b55a','#d6a26e','#93aebb','#5cc8c8','#9fb86a','#c9a0e0','#7fa7e8','#d98c6a'];
+const GC={};function gcol(g){if(g==='연발')return '#e88a9e';if(!GC[g]){GC[g]=PAL[Object.keys(GC).length%PAL.length]}return GC[g]}
+const gchip=g=>`<span class="gchip" style="--g:${gcol(g)}">${esc(g)}</span>`;
+const mcol=m=>m==null?'#9aa5ae':m<0.15?'#ef7d70':m<0.3?'#e3a94a':'#6cc08f';
+
+/* ===== 품목 목록 = 엑셀 품목 + 추가 품목 + 연발 시트, 제외 품목 빠짐 ===== */
+function buildItems(){
+  const add=Object.values(S.added).map(a=>({...a,src:'추가'}));
+  const addCodes=new Set(add.map(a=>a.c));
+  const all=[...S.base.filter(i=>!addCodes.has(i.c)).map(i=>({...i,src:'엑셀'})),...add,...S.ybBase.map(i=>({...i,g:'연발',rep:i.n.split(' [')[0],yb:1,src:'연발 시트'}))];
+  S.all=all;const ex=new Set(S.excluded);
+  S.items=all.filter(i=>!ex.has(i.c));
+  buildPack();
+}
+/* ===== 포장비 ===== */
+let PACK={};
+function buildPack(){
+  PACK={};const repT={},grpT={},repL={},grpL={};
+  for(const it of S.items){if(it.yb)continue;const v=Math.max(0,...it.s.map(s=>s[3]||0));it._pk=v;
+    if(v>0){(repT[it.rep]||=[]).push(v);(grpT[it.g]||=[]).push(v)}
+    if(it.pr&&it.pr.lab>0){(repL[it.rep]||=[]).push(it.pr.lab);(grpL[it.g]||=[]).push(it.pr.lab)}}
+  const avg=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  for(const it of S.items){if(it.yb)continue;
+    const man=S.pack.manual[it.c],pr=it.pr;
+    let est=null,src='';
+    if(man!=null){est=man;src='직접 입력'}
+    else if(it._pk>0){est=it._pk;src=pr&&pr.k>=20&&pr.lab>0?'포장 실적 기준':'엑셀 추정값 (실적 부족)'}
+    else if(pr&&pr.mat>0&&(pr.lab>0||avg(repL[it.rep])!=null||avg(grpL[it.g])!=null)){const lab=pr.lab>0?pr.lab:(avg(repL[it.rep])??avg(grpL[it.g]));est=pr.mat+lab;src=pr.lab>0?'포장재 자재비 + 인건비':'포장재 자재비 + 인건비(유사품목 평균)'}
+    else if(avg(repT[it.rep])!=null){est=avg(repT[it.rep]);src='같은 대표품명 평균'}
+    else if(avg(grpT[it.g])!=null){est=avg(grpT[it.g]);src='같은 그룹 평균'}
+    PACK[it.c]={own:it._pk>0,est,src,unc:S.pack.status[it.c]==='uncertain'};}
+}
+function packModeOf(it,sup,sc){const m=sc.packMode[it.c]&&sc.packMode[it.c][sup];if(m)return m;const s=it.s.find(x=>x[0]===sup);return s&&s[3]>0?'own':'vendor'}
+/* ===== 계산 엔진 ===== */
+function upCost(it,sup,sc){const ic=sc.itemCond[it.c]?.c||0;return ((1+(sc.supplierCostUp[sup]??sc.groupCostUp[it.g]??sc.costUp??0))*(1+ic))-1}
+function supCost(it,s,sc){
+  const [code,usd,krw,pack]=s;const mode=packModeOf(it,code,sc);
+  let pk=0;if(mode==='own'){const man=S.pack.manual[it.c];pk=man!=null?man:(pack>0?pack:(PACK[it.c]?.est??0))}
+  const up=upCost(it,code,sc);
+  if(usd){const rate=sc.extraRate[code]??sc.extraDefault;return {cost:((usd/1000)*(1+rate)*sc.fx+pk)*(1+up),pk,mode}}
+  if(krw)return {cost:krw*(1+(sc.itemCond[it.c]?.c||0))+pk,pk,mode};
+  return {cost:null,pk:0,mode};
+}
+function priceUpOf(it,sc){return (1+(sc.groupPriceUp[it.g]??sc.priceUp??0))*(1+(sc.itemCond[it.c]?.p||0))}
+function ybDisc(sc){const y=sc.yb;return y.discMode==='linked'?1-(1-sc.discount)*(1-y.extra):y.disc}
+function price(it,sc){
+  if(it.yb)return it.bp*(1-ybDisc(sc))*priceUpOf(it,sc);
+  let p;
+  if(it.fd!=null)p=it.bp*(1-it.fd);
+  else if(sc.priceMode==='list'&&it.ls!=null)p=it.ls;
+  else p=it.bp*(1-sc.discount);
+  return p*priceUpOf(it,sc);
+}
+function ybCost(it,sc){
+  const y=sc.yb,H=it.H,G=it.G;
+  const usd=it.usd*(1+it.up0)*(1+upCost(it,it.sup,sc));
+  const a=usd/1000*(1+y.cust)*sc.fx;
+  const b=it.U?(y.rate/(it.U*y.eff))/H:(it.AA||0)*y.rate/15000/y.eff;
+  const band=(y.resin/1000*it.bandG)/(it.bandPcs||50)+(y.bandLabor*1e6)/(y.bandQty*1e8);
+  const pkBox=(H/G)*it.pkIn+it.pkOut,pk=pkBox/H,frBox=it.freight/(it.pallet||1),fr=frBox/H;
+  const etc=(frBox+pkBox+band*H+b*H+(it.repro||0))*y.etc/H;
+  return {a,b,band,pk,fr,etc,total:usd?a+b+band+pk+fr+etc:null};
+}
+function calcItem(it,sc){
+  const qup=(1+(sc.groupQtyUp[it.g]??sc.qtyUp??0))*(1+(sc.itemCond[it.c]?.q||0))-1,q=(it.q||0)*(1+qup),p=price(it,sc);
+  if(it.yb){const c=ybCost(it,sc),w=c.total||0;const flags=[];if(!w)flags.push('원가 없음');if(!q)flags.push('실적 없음');
+    return {it,q,p,w,m:p>0&&w>0?(p-w)/p:null,sales:p*q,cogs:w*q,rows:[],yb:c,flags,valid:p>0&&w>0&&q>0}}
+  const ov=sc.shares[it.c];
+  const rows=it.s.map(s=>{const c=supCost(it,s,sc);const share=ov&&ov[s[0]]!=null?ov[s[0]]:s[4];return {code:s[0],usd:s[1],krw:s[2],pk:c.pk,mode:c.mode,cost:c.cost,share,act:s[4],m:c.cost!=null&&p?(p-c.cost)/p:null}});
+  const w=rows.reduce((a,r)=>a+(r.cost!=null?r.cost*r.share:0),0);
+  const shSum=rows.reduce((a,r)=>a+r.share,0),orphan=rows.some(r=>r.cost==null&&r.share>0);
+  const flags=[];
+  if(!(p>0))flags.push('기준단가 없음');
+  if(!(w>0))flags.push('원가 없음');
+  if(orphan)flags.push('단가 없는 업체 비중');
+  if(shSum>0&&Math.abs(shSum-1)>0.001)flags.push('비중 합 '+Math.round(shSum*100)+'%');
+  const own=rows.filter(r=>r.share>0&&r.mode==='own'),pkEst=own.some(r=>!(it.s.find(s=>s[0]===r.code)[3]>0))||(own.length&&PACK[it.c]&&PACK[it.c].src.startsWith('엑셀 추정'));
+  return {it,q,p,w,m:p>0&&w>0?(p-w)/p:null,sales:p*q,cogs:w*q,rows,flags,valid:p>0&&w>0&&q>0,ownShare:rows.reduce((a,r)=>a+(r.mode==='own'?r.share:0),0),pkEst};
+}
+function sum(l){const s=l.reduce((a,r)=>a+r.sales,0),c=l.reduce((a,r)=>a+r.cogs,0);return {sales:s,cogs:c,profit:s-c,m:s?(s-c)/s:null,n:l.length}}
+function calcAll(sc){
+  const res=S.items.map(it=>calcItem(it,sc));
+  const v=res.filter(r=>r.valid);
+  const scope=v.filter(r=>sc.yb.include||!r.it.yb);
+  const groups={};for(const r of v)(groups[r.it.g]||=[]).push(r);
+  const T=sum(scope);
+  return {res,total:T,yb:sum(v.filter(r=>r.it.yb)),noYb:sum(v.filter(r=>!r.it.yb)),withYb:sum(v),
+    groups:Object.fromEntries(Object.entries(groups).map(([g,l])=>[g,sum(l)])),
+    excluded:res.filter(r=>!r.valid&&(r.q>0)),
+    estShare:sum(scope.filter(r=>r.pkEst)).sales/(T.sales||1),
+    uncShare:sum(scope.filter(r=>PACK[r.it.c]?.unc)).sales/(T.sales||1)};
+}
+
+/* ===== 공통 렌더 ===== */
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('');
+  const ids=Object.keys(S.scens).sort((a,b)=>(S.scens[a].createdAt||'').localeCompare(S.scens[b].createdAt||''));
+  $('#scenSel').innerHTML=ids.map(id=>`<option value="${id}"${id===S.sid?' selected':''}>${esc(S.scens[id].name)}${id===S.sid&&S.dirty?' *':''}</option>`).join('');
+}
+function render(){
+  renderTabs();
+  if(!S.loaded)return;
+  if(!S.items.length&&S.tab!=='manage'){$('#app').innerHTML='<div class="panel"><div class="empty">품목 데이터가 없습니다.</div></div>';return}
+  try{history.replaceState(null,'','#'+S.tab)}catch(e){}
+  ({dash:rDash,items:rItems,cond:rCond,mix:rMix,cmp:rCmp,yb:rYb,manage:rManage})[S.tab]();
+}
+function scopeLine(sc){
+  return `<span class="chip">환율 ${won(sc.fx)}원</span><span class="chip">평균 할인율 ${pct(sc.discount)}</span><span class="chip">${sc.priceMode==='list'?'단가표 특별가 유지':'평균 할인율 일괄'}</span><span class="chip">연발 ${sc.yb.include?'포함':'제외'} · 할인 ${pct(ybDisc(sc))}${sc.yb.discMode==='linked'?' (연동)':' (별도)'}</span>${Object.keys(sc.itemCond).length?`<span class="chip">품목별 조건 ${Object.keys(sc.itemCond).length}개</span>`:''}`;
+}
+function hbars(rows,{lab,val,fmt,sub,max,color}){
+  const H=26,W=640,L=120,R=120,mx=max??Math.max(...rows.map(val),0.0001);
+  let g='';rows.forEach((r,i)=>{const v=val(r),w=Math.max(0,v)/mx*(W-L-R),y=i*H;
+    g+=`<text x="${L-8}" y="${y+17}" text-anchor="end" font-size="12.5" fill="#e6eaee">${esc(lab(r))}</text><rect x="${L}" y="${y+6}" width="${w}" height="14" rx="3" fill="${color?color(r):'#6fb3d4'}"/><text x="${L+w+6}" y="${y+17}" font-size="12" fill="${mcol(v)}" font-family="IBM Plex Mono" font-weight="600">${fmt(v)}</text><text x="${W-4}" y="${y+17}" text-anchor="end" font-size="11.5" fill="#9aa5ae">${sub?esc(sub(r)):''}</text>`});
+  return `<svg viewBox="0 0 ${W} ${rows.length*H+6}" width="100%" role="img">${g}</svg>`;
+}
+/* ===== 대시보드 ===== */
+function rDash(){
+  const sc=scen(),A=calcAll(sc),T=A.total;
+  const gs=Object.entries(A.groups).map(([g,v])=>({g,...v})).sort((a,b)=>b.sales-a.sales);
+  const low=A.res.filter(r=>r.valid&&(sc.yb.include||!r.it.yb)).sort((a,b)=>a.m-b.m).slice(0,20);
+  const exSales=A.excluded.reduce((a,r)=>a+(r.p>0?r.sales:0),0),exCost=A.excluded.reduce((a,r)=>a+(r.w>0?r.cogs:0),0);
+  $('#app').innerHTML=`
+  <div class="small muted">${scopeLine(sc)}</div>
+  <div class="kpis">
+    <div class="kpi" style="--k:var(--margin)"><div class="l">전체 마진율</div><div class="v">${pct(T.m)}</div><div class="s">연발 ${sc.yb.include?'포함':'제외'} · ${T.n}개 품목</div></div>
+    <div class="kpi" style="--k:var(--price)"><div class="l">매출 (공급가 × 수량)</div><div class="v">${uk(T.sales)}</div><div class="s">VAT 별도</div></div>
+    <div class="kpi" style="--k:var(--cost)"><div class="l">매출원가</div><div class="v">${uk(T.cogs)}</div></div>
+    <div class="kpi" style="--k:var(--c3)"><div class="l">이익</div><div class="v">${uk(T.profit)}</div></div>
+    <div class="kpi" style="--k:var(--yb)"><div class="l">연발 마진율</div><div class="v">${pct(A.yb.m)}</div><div class="s">${sc.yb.include?'연발 제외 시 '+pct(A.noYb.m):'연발 포함 시 '+pct(A.withYb.m)}</div></div>
+  </div>
+  ${A.excluded.length?`<div class="note">합계에서 뺀 누락 품목 ${A.excluded.length}개: 원가가 없는 품목의 매출 ${uk(exSales)}, 기준단가가 없는 품목의 원가 ${uk(exCost)}. <a href="#items" data-goflag="누락">목록 보기</a></div>`:''}
+  <div class="note i">포장비 추정값(실적 부족·유사품목 평균)이 들어간 품목의 매출 비중 ${pct(A.estShare)}${A.uncShare>0?` · 불확실로 표시한 품목 ${pct(A.uncShare)}`:''}</div>
+  <div class="grid2">
+   <section class="panel"><header><h2>품목그룹별 마진율</h2><span class="small muted">오른쪽: 매출</span></header><div class="body">
+    ${hbars(gs,{lab:r=>r.g,val:r=>r.m,fmt:v=>pct(v),sub:r=>uk(r.sales),max:Math.max(0.5,...gs.map(r=>r.m)),color:r=>gcol(r.g)})}
+   </div></section>
+   <section class="panel"><header><h2>매출 비중 × 마진율</h2><span class="small muted">점 = 품목그룹</span></header><div class="body">${scatter(gs,A.withYb.sales)}</div></section>
+  </div>
+  <section class="panel"><header><h2>마진율 하위 20개 품목</h2></header><div class="scroll">${itemTable(low,false)}</div></section>`;
+}
+function scatter(gs,tot){
+  const W=560,H=300,L=46,B=34,mx=Math.max(...gs.map(g=>g.sales/tot))*1.15,my=Math.max(0.5,...gs.map(g=>g.m))*1.1,mn=Math.min(0,...gs.map(g=>g.m));
+  const X=v=>L+v/mx*(W-L-20),Y=v=>H-B-(v-mn)/(my-mn)*(H-B-14);
+  let g='';for(let t=0;t<=my;t+=0.1){g+=`<line x1="${L}" x2="${W-10}" y1="${Y(t)}" y2="${Y(t)}" stroke="#2c3540"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="#9aa5ae">${Math.round(t*100)}%</text>`}
+  for(let t=0;t<=mx;t+=0.1){g+=`<text x="${X(t)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#9aa5ae">${Math.round(t*100)}%</text>`}
+  g+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="#9aa5ae">매출 비중</text>`;
+  for(const r of gs){g+=`<circle cx="${X(r.sales/tot)}" cy="${Y(r.m)}" r="6" fill="${gcol(r.g)}" fill-opacity=".9"/><text x="${X(r.sales/tot)+9}" y="${Y(r.m)+4}" font-size="12" fill="#e6eaee">${esc(r.g)}</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+/* ===== 품목 마진표 ===== */
+function condIn(code,k,v){return `<input type="number" class="ic" step="0.5" data-ic="${k}" data-code="${esc(code)}" value="${v?+(v*100).toFixed(2):''}" placeholder="0">`}
+function packChip(r){
+  if(r.it.yb)return '<span class="chip">연발 원가</span>';
+  const P=PACK[r.it.c]||{},own=r.ownShare>0;
+  let t=own?(r.ownShare<0.999?'일부 당사 포장':'당사 포장'):'업체 포장';
+  let c=own?(r.pkEst?'w':'g'):'';
+  return `<span class="chip ${c}">${t}${own&&r.pkEst?' · 추정':''}</span>${P.unc?'<span class="chip w">불확실</span>':''}`;
+}
+function itemTable(list,detail){
+  const sc=scen();
+  const cols=[['c','품번'],['n','품명'],['g','그룹'],['bp','기준단가','n tp'],['p','공급가','n tp'],['w','원가','n tc'],['m','마진율','n tm'],['q','수량','n'],['sales','매출','n tp'],['profit','이익','n tm'],['ip','판매단가 조정%','n ti'],['icost','수입단가 조정%','n ti'],['pk','포장'],['flags','확인']];
+  const head=cols.map(([k,l,c])=>`<th class="${c||''}" data-sort="${k}">${l}${S.filt.sort===k?(S.filt.dir>0?' ▲':' ▼'):''}</th>`).join('');
+  const body=list.map(r=>{
+    const o=detail&&S.open===r.it.c,ic=sc.itemCond[r.it.c]||{};
+    return `<tr class="${detail?'click':''}${o?' open':''}" data-code="${esc(r.it.c)}"><td class="mono">${esc(r.it.c)}</td><td>${esc(r.it.n)}${r.it.src==='추가'?' <span class="chip g">추가</span>':''}</td><td>${gchip(r.it.g)}</td><td class="n">${f2(r.it.bp)}</td><td class="n vp">${f2(r.p)}</td><td class="n vc">${f2(r.w)}</td><td class="n vm" style="color:${mcol(r.m)}">${pct(r.m)}</td><td class="n">${won(r.q)}</td><td class="n">${won(r.sales/1000)}</td><td class="n" style="color:${(r.sales-r.cogs)<0?'#ef7d70':'#6cc08f'}">${won((r.sales-r.cogs)/1000)}</td>
+     <td class="n">${condIn(r.it.c,'p',ic.p)}</td><td class="n">${condIn(r.it.c,'c',ic.c)}</td><td>${packChip(r)}</td><td>${r.flags.map(f=>`<span class="chip b">${esc(f)}</span>`).join('')}${sc.shares[r.it.c]?'<span class="chip">비중 조정</span>':''}</td></tr>`
+      +(o?`<tr class="detail"><td colspan="14">${r.it.yb?ybDetail(r):itemDetail(r)}</td></tr>`:'');}).join('');
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body||'<tr><td colspan="14" class="empty">해당 품목 없음</td></tr>'}</tbody></table><div class="small muted" style="padding:6px 8px">단가: 개당 원 · 매출·이익: 천원 · 조정%는 현재 시나리오에만 적용 (예: 5 = 5% 인상, -3 = 3% 인하)</div>`;
+}
+function itemDetail(r){
+  const P=PACK[r.it.c]||{};
+  const rows=r.rows.map(x=>`<tr><td>${x.code} <span class="muted small">${SUP_NOTE[x.code]||''}</span></td><td class="n">${x.usd?f2(x.usd):x.krw?'국내 '+f2(x.krw)+'원':'–'}</td>
+    <td><select data-pmode="${x.code}"><option value="vendor"${x.mode==='vendor'?' selected':''}>업체 포장</option><option value="own"${x.mode==='own'?' selected':''}>당사 포장</option></select></td>
+    <td class="n">${f2(x.pk)}</td><td class="n">${f2(x.cost)}</td><td class="n">${pct(x.m)}</td><td class="n">${pct(x.act,0)}</td><td class="n">${pct(x.share,0)}</td></tr>`).join('');
+  const pr=r.it.pr;
+  return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+   <table style="width:auto"><thead><tr><th>수입업체</th><th class="n">USD/1,000개</th><th>포장</th><th class="n">포장비(원)</th><th class="n">개당 원가</th><th class="n">이익률</th><th class="n">실제 비중</th><th class="n">적용 비중</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="small" style="min-width:260px;max-width:420px">
+    <div><b>당사 포장 시 포장비</b>: ${P.est!=null?f2(P.est)+'원':'값 없음'} <span class="muted">(${esc(P.src||'-')})</span></div>
+    ${pr?`<div class="muted">포장재 앱 기준 자재비 ${f2(pr.mat)}원 · 인건비 ${pr.lab>0?f2(pr.lab)+'원':'실적 없음'} · 포장 실적 ${won(pr.k)}박스${pr.k&&pr.k<20?' (적음)':''}</div>`:'<div class="muted">포장재 앱 자료 없음</div>'}
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+     <button class="btn sm" data-pkst="${P.unc?'':'uncertain'}">${P.unc?'불확실 표시 해제':'불확실로 표시'}</button>
+     <span>직접 입력 <input type="number" step="0.01" id="pkman" value="${S.pack.manual[r.it.c]??''}" style="width:70px"> 원 <button class="btn sm" data-pkman="1">저장</button></span>
+    </div>
+    <div style="margin-top:8px" class="muted">업체에서 포장돼 들어오면 '업체 포장', 당사에서 포장하면 '당사 포장'을 고르세요. 이 선택은 시나리오에 저장됩니다.</div>
+    <div style="margin-top:8px"><a href="#mix" data-mixcode="${esc(r.it.c)}">이 품목 수입 비중 시뮬레이션 →</a></div>
+   </div></div>`;
+}
+function ybDetail(r){const c=r.yb,it=r.it;
+  return `<table style="width:auto"><thead><tr><th>업체</th><th class="n">USD/1,000개</th>${["ⓐ 수입원가","ⓑ 조립 인건비","ⓒ 밴드","ⓓ 포장재","ⓔ 화물비","ⓕ 기타경비"].map((l,i)=>`<th class="n" style="color:${YBC[i]}">${l}</th>`).join("")}<th class="n">판매원가</th></tr></thead>
+  <tbody><tr><td>${esc(it.sup)}</td><td class="n">${f2(it.usd)}</td><td class="n">${f2(c.a)}</td><td class="n">${f2(c.b)}</td><td class="n">${f2(c.band)}</td><td class="n">${f2(c.pk)}</td><td class="n">${f2(c.fr)}</td><td class="n">${f2(c.etc)}</td><td class="n"><b>${f2(c.total)}</b></td></tr></tbody></table>
+  <div class="small muted" style="margin-top:6px">원재료: ${esc(it.raw||'')} · 포장 ${won(it.G)}/${won(it.H)}개 · 시간당 조립 ${it.U?f2(it.U)+'박스':'실적 없음(고정값)'}</div>`;
+}
+function filtered(A){
+  const sc=scen(),F=S.filt;
+  let list=A.res.filter(r=>r.q>0||r.p>0);
+  if(F.g)list=list.filter(r=>r.it.g===F.g);
+  if(F.q){const q=F.q.toLowerCase();list=list.filter(r=>(r.it.c+' '+r.it.n).toLowerCase().includes(q))}
+  if(F.flag==='누락')list=list.filter(r=>!r.valid);
+  if(F.flag==='추정')list=list.filter(r=>r.pkEst||PACK[r.it.c]?.unc);
+  if(F.flag==='업체포장')list=list.filter(r=>!r.it.yb&&r.ownShare===0);
+  if(F.flag==='저마진')list=list.filter(r=>r.m!=null&&r.m<0.2);
+  if(F.flag==='조정')list=list.filter(r=>sc.shares[r.it.c]||sc.packMode[r.it.c]||sc.itemCond[r.it.c]);
+  if(F.flag==='추가')list=list.filter(r=>r.it.src==='추가');
+  const key={c:r=>r.it.c,n:r=>r.it.n,g:r=>r.it.g,bp:r=>r.it.bp,p:r=>r.p,w:r=>r.w,m:r=>r.m??-9,q:r=>r.q,sales:r=>r.sales,profit:r=>r.sales-r.cogs,ip:r=>sc.itemCond[r.it.c]?.p||0,icost:r=>sc.itemCond[r.it.c]?.c||0,pk:r=>r.ownShare||0,flags:r=>r.flags.length}[F.sort]||(r=>r.sales);
+  return list.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*F.dir});
+}
+function rItems(){
+  const A=calcAll(scen()),F=S.filt,list=filtered(A);
+  $('#app').innerHTML=`<section class="panel"><header><h2>품목별 마진표</h2><span class="small muted">${list.length}개 · 줄을 누르면 업체별 원가와 포장 설정이 열립니다</span>
+   <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+    <select id="fG"><option value="">전체 그룹</option>${groupsOf().map(g=>`<option${g===F.g?' selected':''}>${esc(g)}</option>`).join('')}</select>
+    <select id="fF"><option value="">전체</option>${[['누락','누락 품목'],['추정','포장비 추정·불확실'],['업체포장','업체 포장 품목'],['저마진','마진 20% 미만'],['조정','이 시나리오에서 조정한 품목'],['추가','추가한 품목']].map(([k,l])=>`<option value="${k}"${k===F.flag?' selected':''}>${l}</option>`).join('')}</select>
+    <input type="text" id="fQ" placeholder="품번·품명 검색" value="${esc(F.q)}">
+   </div></header><div class="scroll" style="max-height:72vh">${itemTable(list,true)}</div></section>`;
+}
+/* ===== 연발 분석 ===== */
+const YBC=['#6fb3d4','#6cc08f','#bb95dc','#e3b55a','#d6a26e','#93aebb'];
+function rYb(){
+  const sc=scen(),y=sc.yb,A=calcAll(sc),list=A.res.filter(r=>r.it.yb).sort((a,b)=>b.sales-a.sales);
+  const sep=calcAll({...sc,yb:{...y,discMode:'separate'}}),lnk=calcAll({...sc,yb:{...y,discMode:'linked'}});
+  const inc=calcAll({...sc,yb:{...y,include:true}}).total.m,exc=calcAll({...sc,yb:{...y,include:false}}).total.m;
+  const comps=[...new Set(list.flatMap(r=>Object.keys(r.it.comp||{})))];
+  const ybIn=(k,v,step,isPct)=>`<input type="number" data-yb="${k}" step="${step}" value="${isPct?+(v*100).toFixed(2):v}" data-pct="${isPct?1:0}">`;
+  $('#app').innerHTML=`<div class="kpis">
+    <div class="kpi" style="--k:var(--yb)"><div class="l">연발 마진율</div><div class="v">${pct(A.yb.m)}</div><div class="s">매출 ${uk(A.yb.sales)} · 이익 ${uk(A.yb.profit)}</div></div>
+    <div class="kpi" style="--k:var(--price)"><div class="l">연발 할인율</div><div class="v">${pct(ybDisc(sc))}</div><div class="s">${y.discMode==='linked'?`평균 ${pct(sc.discount)} + 추가 ${pct(y.extra)} 연동`:'연발 별도 할인율'}</div></div>
+    <div class="kpi" style="--k:var(--c4)"><div class="l">별도 / 연동 비교</div><div class="v" style="font-size:18px">${pct(sep.yb.m)} / ${pct(lnk.yb.m)}</div><div class="s">별도 ${pct(y.disc)} · 연동 ${pct(1-(1-sc.discount)*(1-y.extra))}</div></div>
+    <div class="kpi" style="--k:var(--margin)"><div class="l">전체 마진율 연발 포함 / 제외</div><div class="v" style="font-size:18px">${pct(inc)} / ${pct(exc)}</div><div class="s">현재: ${y.include?'포함':'제외'}</div></div>
+  </div>
+  <section class="panel" style="--hc:var(--yb)"><header><h2>연발 조건</h2><span class="small muted">현재 시나리오에 반영 · ${S.dirty?'<span class="chip w">저장 안 됨</span>':''}</span>${S.dirty?'<button class="btn p" data-act="save" style="margin-left:auto">저장</button>':''}</header>
+   <div class="body form">
+    <label><span>할인율 방식</span><select data-yb="discMode"><option value="separate"${y.discMode==='separate'?' selected':''}>연발 별도 할인율</option><option value="linked"${y.discMode==='linked'?' selected':''}>전체 평균 할인율에 연동</option></select></label>
+    <label><span>연발 별도 할인율 (%)</span>${ybIn('disc',y.disc,0.5,1)}</label>
+    <label><span>연동 시 추가할인율 (%)<span class="hint">평균 할인 후 추가로 곱해 적용</span></span>${ybIn('extra',y.extra,0.5,1)}</label>
+    <label><span>전체 마진율에 연발 포함</span><input type="checkbox" data-yb="include"${y.include?' checked':''}></label>
+    <label><span>통관·부대비율 (%)</span>${ybIn('cust',y.cust,0.5,1)}</label>
+    <label><span>조립 임율 (원/MH)</span>${ybIn('rate',y.rate,500,0)}</label>
+    <label><span>작업효율</span>${ybIn('eff',y.eff,0.05,0)}</label>
+    <label><span>수지 단가 (원/kg)</span>${ybIn('resin',y.resin,50,0)}</label>
+    <label><span>밴드 인건비 (백만원/년)</span>${ybIn('bandLabor',y.bandLabor,5,0)}</label>
+    <label><span>밴드 연간 생산량 (억개)</span>${ybIn('bandQty',y.bandQty,0.1,0)}</label>
+    <label><span>기타경비율 (%)</span>${ybIn('etc',y.etc,0.5,1)}</label>
+    <div class="small muted" style="padding:6px 0">환율은 전체 조건(${won(sc.fx)}원)을 따릅니다.</div>
+   </div></section>
+  <section class="panel" style="--hc:var(--yb)"><header><h2>연발 품목별 원가와 마진</h2><span class="legend">${["수입원가","조립 인건비","밴드","포장재","화물비","기타경비"].map((l,i)=>`<span><i style="background:${YBC[i]}"></i>${l}</span>`).join("")}</span><span class="small muted">${list.length}개 · 단가 개당 원</span></header><div class="scroll"><table><thead><tr><th>품번</th><th>품명</th><th>업체</th>${["ⓐ수입","ⓑ조립","ⓒ밴드","ⓓ포장","ⓔ화물","ⓕ경비"].map((l,i)=>`<th class="n" style="color:${YBC[i]};border-bottom-color:${YBC[i]}">${l}</th>`).join("")}<th>원가 구성</th><th class="n tc">판매원가</th><th class="n tp">기준단가</th><th class="n tp">공급가</th><th class="n tm">마진율</th><th class="n">수량</th><th class="n">매출(천원)</th><th class="n">판매단가 조정%</th><th class="n">수입단가 조정%</th>${comps.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>
+   ${list.map(r=>{const c=r.yb,ic=sc.itemCond[r.it.c]||{};return `<tr><td class="mono">${esc(r.it.c)}</td><td>${esc(r.it.n)}</td><td>${esc(r.it.sup)}</td>${[c.a,c.b,c.band,c.pk,c.fr,c.etc].map((v,i)=>`<td class="n" style="color:${YBC[i]}">${f2(v)}</td>`).join('')}<td><div class="cbar">${[c.a,c.b,c.band,c.pk,c.fr,c.etc].map((v,i)=>`<i style="width:${(v/(c.total||1)*100).toFixed(1)}%;background:${YBC[i]}"></i>`).join('')}</div></td><td class="n vc"><b>${f2(r.w)}</b></td><td class="n">${f2(r.it.bp)}</td><td class="n vp">${f2(r.p)}</td><td class="n vm" style="color:${mcol(r.m)}">${pct(r.m)}</td><td class="n">${won(r.q)}</td><td class="n">${won(r.sales/1000)}</td><td class="n">${condIn(r.it.c,'p',ic.p)}</td><td class="n">${condIn(r.it.c,'c',ic.c)}</td>${comps.map(k=>{const v=r.it.comp?.[k];return `<td class="n">${v!=null?f2(v)+` <span class="small ${v<r.p?'neg':'muted'}">${pct(v/r.p-1,0)}</span>`:'–'}</td>`}).join('')}</tr>`}).join('')}
+   </tbody></table></div><div class="small muted" style="padding:6px 8px">경쟁사 칸: 경쟁사 단가와 당사 공급가 대비 차이 (연발 경영성과 시트 값)</div></section>`;
+}
+/* ===== 조건 설정 ===== */
+function numIn(id,v,step,pctv){return `<input type="number" id="${id}" step="${step}" value="${pctv?+(v*100).toFixed(2):v}" data-pct="${pctv?1:0}">`}
+function rCond(){
+  const sc=scen(),A=calcAll(sc),maxDisc=solveDiscount(sc);
+  const ic=Object.entries(sc.itemCond);
+  $('#app').innerHTML=`<section class="panel"><header><h2>조건 설정</h2>
+   <input type="text" id="cName" value="${esc(sc.name)}" style="min-width:220px">
+   <div style="margin-left:auto;display:flex;gap:6px"><button class="btn" data-act="copy">복사해서 새 시나리오</button><button class="btn" data-act="del"${Object.keys(S.scens).length<2?' disabled':''}>삭제</button><button class="btn p" data-act="save"${S.dirty?'':' disabled'}>저장</button></div></header>
+   <div class="body" style="display:flex;flex-direction:column;gap:14px">
+   <div class="small muted">현재 결과: 전체 마진율 <b>${pct(A.total.m)}</b> · 이익 ${uk(A.total.profit)} · 연발 ${pct(A.yb.m)} ${S.dirty?'<span class="chip w">저장 안 됨</span>':''}</div>
+   <input type="text" id="cDesc" value="${esc(sc.desc||'')}" placeholder="설명 (예: 할인율 2%p 인상 검토)">
+   <div class="form">
+    <fieldset style="--fc:var(--price)"><legend>전체 조건 · 판매가</legend>
+     <label><span>평균 할인율 (%)<span class="hint">여러 거래처 할인율의 평균</span></span>${numIn('discount',sc.discount,0.5,1)}</label>
+     <label><span>공급가 기준</span><select id="priceMode"><option value="list"${sc.priceMode==='list'?' selected':''}>단가표 특별가 유지</option><option value="discount"${sc.priceMode==='discount'?' selected':''}>평균 할인율 일괄 적용</option></select></label>
+     <label><span>판매가 인상율 (%)</span>${numIn('priceUp',sc.priceUp,0.5,1)}</label>
+     <label><span>판매수량 증감률 (%)</span>${numIn('qtyUp',sc.qtyUp,1,1)}</label>
+    </fieldset>
+    <fieldset style="--fc:var(--cost)"><legend>전체 조건 · 수입 원가</legend>
+     <label><span>환율 (원/USD)</span>${numIn('fx',sc.fx,10,0)}</label>
+     <label><span>수입단가 인상율 (%)</span>${numIn('costUp',sc.costUp,0.5,1)}</label>
+     <label><span>부대비율 기본 (%)</span>${numIn('extraDefault',sc.extraDefault,0.5,1)}</label>
+    </fieldset>
+    <fieldset style="--fc:var(--margin)"><legend>목표 마진율로 역산</legend>
+     <label><span>목표 전체 마진율 (%)</span>${numIn('target',sc.target??0.35,0.5,1)}</label>
+     <div class="small" style="padding:6px 0">이 조건에서 허용 가능한 최대 평균 할인율: <b>${maxDisc==null?'달성 불가':pct(maxDisc)}</b><span class="muted"> (평균 할인율 일괄 적용, 연발 연동 시 연발 포함)</span></div>
+    </fieldset>
+    <fieldset style="--fc:var(--yb)"><legend>연발</legend><div class="small" style="padding:4px 0">할인 ${pct(ybDisc(sc))} (${sc.yb.discMode==='linked'?'평균 할인율 연동':'별도'}) · 전체 마진율에 ${sc.yb.include?'포함':'제외'}</div><a href="#yb" data-tab="yb" class="small">연발 조건 바꾸기 →</a></fieldset>
+   </div>
+   <fieldset style="--fc:var(--c8)"><legend>수입업체별 조건</legend><div class="scroll"><table style="width:auto"><thead><tr><th>업체</th><th class="n">부대비율 (%)</th><th class="n">수입단가 인상율 (%)</th></tr></thead><tbody>
+    ${SUPS.filter(c=>c!=='유창').map(c=>`<tr><td>${c} <span class="muted small">${SUP_NOTE[c]}</span></td><td class="n"><input type="number" step="0.5" data-sup-rate="${c}" value="${sc.extraRate[c]!=null?+(sc.extraRate[c]*100).toFixed(2):''}" placeholder="${+(sc.extraDefault*100).toFixed(2)}"></td><td class="n"><input type="number" step="0.5" data-sup-up="${c}" value="${sc.supplierCostUp[c]!=null?+(sc.supplierCostUp[c]*100).toFixed(2):''}" placeholder="전체값"></td></tr>`).join('')}
+   </tbody></table></div></fieldset>
+   <fieldset style="--fc:var(--c3)"><legend>품목그룹별 조건</legend><div class="scroll"><table style="width:auto"><thead><tr><th>그룹</th><th class="n">판매가 인상율 (%)</th><th class="n">수입단가 인상율 (%)</th><th class="n">수량 증감률 (%)</th><th class="n">현재 마진율</th></tr></thead><tbody>
+    ${groupsOf().map(g=>`<tr><td>${gchip(g)}</td>${['groupPriceUp','groupCostUp','groupQtyUp'].map(k=>`<td class="n"><input type="number" step="0.5" data-grp="${k}" data-g="${esc(g)}" value="${sc[k][g]!=null?+(sc[k][g]*100).toFixed(2):''}" placeholder="전체값"></td>`).join('')}<td class="n">${pct(A.groups[g]?.m)}</td></tr>`).join('')}
+   </tbody></table></div></fieldset>
+   <fieldset style="--fc:var(--c4)"><legend>품목별 조건 (${ic.length}개)</legend>
+    <div class="small muted" style="margin-bottom:6px">품목 마진표나 연발 분석 표의 '판매단가 조정%'·'수입단가 조정%' 칸에 넣으면 여기에 모입니다. 전체·그룹 조건 위에 곱해서 적용됩니다.</div>
+    ${ic.length?`<table style="width:auto"><thead><tr><th>품번</th><th>품명</th><th class="n">판매단가 조정%</th><th class="n">수입단가 조정%</th><th></th></tr></thead><tbody>${ic.map(([c,v])=>{const it=S.all.find(i=>i.c===c);return `<tr><td class="mono">${esc(c)}</td><td>${esc(it?.n||'')}</td><td class="n">${condIn(c,'p',v.p)}</td><td class="n">${condIn(c,'c',v.c)}</td><td><button class="btn sm" data-icdel="${esc(c)}">지우기</button></td></tr>`}).join('')}</tbody></table>`:''}
+   </fieldset>
+   <div class="small muted">수입 비중 조정 ${Object.keys(sc.shares).length}개 품목 · 포장 방식 변경 ${Object.keys(sc.packMode).length}개 품목 ${Object.keys(sc.shares).length?'<button class="btn sm" data-act="resetShares">비중 조정 모두 실제로 되돌리기</button>':''}</div>
+  </div></section>`;
+}
+function solveDiscount(sc){
+  const t=sc.target??0.35;const at=d=>calcAll({...sc,priceMode:'discount',discount:d}).total.m;
+  if(!(at(0)>=t))return null;let lo=0,hi=0.9;for(let i=0;i<28;i++){const mid=(lo+hi)/2;if(at(mid)>=t)lo=mid;else hi=mid}return lo;
+}
+function editScen(fn){const sc=clone(scen());fn(sc);S.scens[S.sid]=sc;S.dirty=true;}
+/* ===== 수입 비중 시뮬레이션 ===== */
+function rMix(){
+  const sc=scen();
+  const cand=S.items.filter(i=>!i.yb&&(!S.mix.g||i.g===S.mix.g)&&i.s.some(s=>s[1]||s[2])).sort((a,b)=>b.q*b.bp-a.q*a.bp);
+  if(!S.mix.code||!cand.find(i=>i.c===S.mix.code))S.mix.code=cand.find(i=>i.s.filter(s=>s[1]).length>=2)?.c||cand[0]?.c;
+  const it=S.items.find(i=>i.c===S.mix.code);
+  const base={...sc,shares:{...sc.shares}};if(it)delete base.shares[it.c];
+  const A0=calcAll(base),A1=calcAll(sc);
+  const r=it?calcItem(it,sc):null,r0=it?calcItem(it,base):null;
+  const shSum=r?r.rows.reduce((a,x)=>a+x.share,0):0;
+  $('#app').innerHTML=`<section class="panel"><header><h2>수입 비중 시뮬레이션</h2>
+   <select id="mG"><option value="">전체 그룹</option>${groupsOf().filter(g=>g!=='연발').map(g=>`<option${g===S.mix.g?' selected':''}>${esc(g)}</option>`).join('')}</select>
+   <select id="mC" style="max-width:380px">${cand.map(i=>`<option value="${esc(i.c)}"${i.c===S.mix.code?' selected':''}>${esc(i.c)} · ${esc(i.n)} (업체 ${i.s.filter(s=>s[1]||s[2]).length})</option>`).join('')}</select>
+   ${S.dirty?'<button class="btn p" data-act="save" style="margin-left:auto">시나리오에 저장</button>':''}</header>
+  ${r?`<div class="body">
+   <div class="kpis">
+    <div class="kpi" style="--k:var(--cost)"><div class="l">품목 가중원가</div><div class="v">${f2(r.w)}</div><div class="s">실제 비중일 때 ${f2(r0.w)}</div></div>
+    <div class="kpi" style="--k:var(--margin)"><div class="l">품목 마진율</div><div class="v">${pct(r.m)}</div><div class="s">실제 비중일 때 ${pct(r0.m)} ${r.m!=null&&r0.m!=null?'('+((r.m-r0.m)*100>=0?'+':'')+((r.m-r0.m)*100).toFixed(1)+'%p)':''}</div></div>
+    <div class="kpi" style="--k:var(--margin)"><div class="l">전체 마진율</div><div class="v">${pct(A1.total.m,2)}</div><div class="s">이 품목 조정 전 ${pct(A0.total.m,2)}</div></div>
+    <div class="kpi" style="--k:var(--c3)"><div class="l">이익 변화</div><div class="v ${A1.total.profit-A0.total.profit<0?'neg':'pos'}">${won((A1.total.profit-A0.total.profit)/1e4)}만</div><div class="s">공급가 ${f2(r.p)}원 · 수량 ${won(r.q)}</div></div>
+   </div>
+   <table style="margin-top:12px"><thead><tr><th>수입업체</th><th class="n">USD/1,000개</th><th>포장</th><th class="n">개당 원가</th><th class="n">업체 이익률</th><th class="n">실제 비중</th><th>조정 비중</th><th class="n"></th></tr></thead><tbody>
+   ${r.rows.map(x=>`<tr><td>${x.code} <span class="muted small">${SUP_NOTE[x.code]||''}</span></td><td class="n">${x.usd?f2(x.usd):x.krw?'국내':'<span class="chip b">단가 없음</span>'}</td><td class="small">${x.mode==='own'?'당사 포장 '+f2(x.pk):'업체 포장'}</td><td class="n">${f2(x.cost)}</td><td class="n">${pct(x.m)}</td><td class="n">${pct(x.act,0)}</td>
+     <td><input type="range" min="0" max="100" step="5" value="${Math.round(x.share*100)}" data-mix="${x.code}"${x.cost==null?' disabled':''}></td><td class="n mono">${Math.round(x.share*100)}%</td></tr>`).join('')}
+   </tbody></table>
+   <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="${Math.abs(shSum-1)>0.001?'neg':'muted'} small">비중 합 ${Math.round(shSum*100)}%</span>
+    <button class="btn sm" data-act="normMix">합 100%로 맞추기</button>
+    <button class="btn sm" data-act="cheapMix">최저 원가 업체 100%</button>
+    <button class="btn sm" data-act="resetMix">실제 비중으로</button>
+   </div>
+   <div class="small muted" style="margin-top:8px">단가가 없는 업체에는 비중을 줄 수 없습니다. 업체를 바꿀 때 포장 방식이 달라지면 품목 마진표에서 그 업체의 포장을 바꾸세요.</div>
+  </div>`:'<div class="empty">품목을 고르세요</div>'}</section>`;
+}
+/* ===== 시나리오 비교 ===== */
+function rCmp(){
+  const ids=Object.keys(S.scens).sort((a,b)=>(S.scens[a].createdAt||'').localeCompare(S.scens[b].createdAt||''));if(!S.cmp.length)S.cmp=ids.slice(0,4);
+  const sel=S.cmp.filter(id=>S.scens[id]);const R=sel.map(id=>({id,sc:S.scens[id],A:calcAll(S.scens[id])}));
+  const base=R[0];const sc=scen();
+  const sensD=[0.30,0.32,0.34,0.36,0.37,0.38,0.40,0.42,0.45].map(d=>({x:d,y:calcAll({...sc,priceMode:'discount',discount:d}).total.m}));
+  const sensF=[1200,1250,1300,1350,1400,1450,1500,1550,1600].map(f=>({x:f,y:calcAll({...sc,fx:f}).total.m}));
+  $('#app').innerHTML=`<section class="panel"><header><h2>시나리오 비교</h2><span class="small muted">최대 4개 · 첫 번째가 기준</span>
+   <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">${ids.map(id=>`<label class="small"><input type="checkbox" data-cmp="${id}"${sel.includes(id)?' checked':''}> ${esc(S.scens[id].name)}</label>`).join('')}</div></header>
+   <div class="scroll">${R.length?`<table><thead><tr><th>항목</th>${R.map(x=>`<th class="n">${esc(x.sc.name)}</th>`).join('')}</tr></thead><tbody>
+    <tr><td>전체 마진율</td>${R.map(x=>`<td class="n" style="color:${mcol(x.A.total.m)}"><b>${pct(x.A.total.m)}</b></td>`).join('')}</tr>
+    <tr><td>이익</td>${R.map(x=>`<td class="n">${uk(x.A.total.profit)}</td>`).join('')}</tr>
+    <tr><td>기준 대비 이익 차이</td>${R.map(x=>`<td class="n ${x.A.total.profit-base.A.total.profit<0?'neg':''}">${x===base?'–':uk(x.A.total.profit-base.A.total.profit)}</td>`).join('')}</tr>
+    <tr><td>매출</td>${R.map(x=>`<td class="n">${uk(x.A.total.sales)}</td>`).join('')}</tr>
+    <tr><td>연발 마진율</td>${R.map(x=>`<td class="n">${pct(x.A.yb.m)}</td>`).join('')}</tr>
+    <tr><td class="muted">환율 / 평균 할인율</td>${R.map(x=>`<td class="n muted">${won(x.sc.fx)} / ${pct(x.sc.discount)}</td>`).join('')}</tr>
+    <tr><td class="muted">연발</td>${R.map(x=>`<td class="n muted">${x.sc.yb.include?'포함':'제외'} · 할인 ${pct(ybDisc(x.sc))}</td>`).join('')}</tr>
+    ${groupsOf().map(g=>`<tr><td>${gchip(g)}</td>${R.map(x=>`<td class="n">${pct(x.A.groups[g]?.m)}</td>`).join('')}</tr>`).join('')}
+   </tbody></table>`:'<div class="empty">비교할 시나리오를 고르세요</div>'}</div></section>
+   <div class="grid2">
+    <section class="panel"><header><h2>평균 할인율에 따른 전체 마진율</h2><span class="small muted">${esc(sc.name)} 기준 · 일괄 적용</span></header><div class="body">${line(sensD,v=>Math.round(v*100)+'%',sc.discount)}</div></section>
+    <section class="panel"><header><h2>환율에 따른 전체 마진율</h2><span class="small muted">${esc(sc.name)} 기준</span></header><div class="body">${line(sensF,v=>v,sc.fx)}</div></section>
+   </div>`;
+}
+function line(pts,fx,cur){
+  const W=520,H=230,L=46,B=30,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.floor(Math.min(...ys)*20)/20,y1=Math.ceil(Math.max(...ys)*20)/20;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-16),Y=v=>H-B-(v-y0)/((y1-y0)||1)*(H-B-12);
+  let g='';for(let t=y0;t<=y1+1e-9;t+=0.05)g+=`<line x1="${L}" x2="${W-10}" y1="${Y(t)}" y2="${Y(t)}" stroke="#2c3540"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="#9aa5ae">${Math.round(t*100)}%</text>`;
+  if(cur>=x0&&cur<=x1)g+=`<line x1="${X(cur)}" x2="${X(cur)}" y1="12" y2="${H-B}" stroke="#e3a94a" stroke-dasharray="4 4"/>`;
+  g+=`<polyline fill="none" stroke="#6fb3d4" stroke-width="2" points="${pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}"/>`;
+  for(const p of pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="#6fb3d4"><title>${fx(p.x)}: ${pct(p.y)}</title></circle><text x="${X(p.x)}" y="${H-B+15}" text-anchor="middle" font-size="10.5" fill="#9aa5ae">${fx(p.x)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+/* ===== 품목 관리 ===== */
+function blankForm(){return {c:'',n:'',g:'',rep:'',bp:'',q:'',sup:[{code:'SIP',usd:'',share:100,mode:'vendor',pk:''}],edit:false}}
+function rManage(){
+  const ex=new Set(S.excluded),q=(S.mq||'').toLowerCase();
+  const all=S.all.filter(i=>!q||(i.c+' '+i.n).toLowerCase().includes(q));
+  const F=S.form;
+  const supRow=(s,i)=>`<tr><td><select data-ff="sup.${i}.code">${SUPS.map(c=>`<option${c===s.code?' selected':''}>${c}</option>`).join('')}</select></td>
+    <td><input type="number" step="0.01" data-ff="sup.${i}.usd" value="${esc(s.usd)}" placeholder="${s.code==='유창'?'원/개':'USD/1,000개'}"></td>
+    <td><input type="number" step="5" data-ff="sup.${i}.share" value="${esc(s.share)}"> %</td>
+    <td><select data-ff="sup.${i}.mode"><option value="vendor"${s.mode==='vendor'?' selected':''}>업체 포장</option><option value="own"${s.mode==='own'?' selected':''}>당사 포장</option></select></td>
+    <td><input type="number" step="0.01" data-ff="sup.${i}.pk" value="${esc(s.pk)}" placeholder="포장비 원/개"${s.mode==='own'?'':' disabled'}></td>
+    <td><button class="btn sm" data-supdel="${i}">빼기</button></td></tr>`;
+  $('#app').innerHTML=`
+  <section class="panel"><header><h2>${F?(F.edit?'추가 품목 수정':'품목 추가'):'품목 추가'}</h2><span class="small muted">엑셀에 없는 신규 품목을 넣습니다</span>${F?'':'<button class="btn p" data-act="newItem" style="margin-left:auto">새 품목</button>'}</header>
+   ${F?`<div class="body" style="display:flex;flex-direction:column;gap:10px">
+    <div class="form">
+     <label><span>품번 *</span><input type="text" data-ff="c" value="${esc(F.c)}"${F.edit?' disabled':''}></label>
+     <label><span>품명 *</span><input type="text" data-ff="n" value="${esc(F.n)}"></label>
+     <label><span>그룹 *</span><input type="text" data-ff="g" value="${esc(F.g)}" list="grpList"></label>
+     <label><span>대표품명<span class="hint">포장비 추정 때 비슷한 품목을 찾는 기준</span></span><input type="text" data-ff="rep" value="${esc(F.rep)}"></label>
+     <label><span>기준단가 (원/개) *</span><input type="number" step="0.1" data-ff="bp" value="${esc(F.bp)}"></label>
+     <label><span>연간 판매수량 (개)<span class="hint">신규 품목은 예상 수량</span></span><input type="number" step="1000" data-ff="q" value="${esc(F.q)}"></label>
+    </div>
+    <datalist id="grpList">${groupsOf().filter(g=>g!=='연발').map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+    <table style="width:auto"><thead><tr><th>수입업체</th><th>수입단가</th><th>비중</th><th>포장</th><th>포장비</th><th></th></tr></thead><tbody>${F.sup.map(supRow).join('')}</tbody></table>
+    <div style="display:flex;gap:8px"><button class="btn sm" data-act="supAdd">업체 추가</button><span style="flex:1"></span><button class="btn" data-act="cancelItem">취소</button><button class="btn p" data-act="saveItem">저장</button></div>
+   </div>`:''}
+  </section>
+  <section class="panel"><header><h2>전체 품목</h2><span class="small muted">${S.all.length}개 · 분석 포함 ${S.items.length}개 · 제외 ${S.excluded.length}개</span>
+   <input type="text" id="mq" placeholder="품번·품명 검색" value="${esc(S.mq||'')}" style="margin-left:auto"></header>
+   <div class="scroll" style="max-height:62vh"><table><thead><tr><th>분석</th><th>품번</th><th>품명</th><th>그룹</th><th>출처</th><th class="n">기준단가</th><th class="n">수량</th><th></th></tr></thead><tbody>
+   ${all.map(i=>`<tr><td><label class="small"><input type="checkbox" data-excl="${esc(i.c)}"${ex.has(i.c)?'':' checked'}> ${ex.has(i.c)?'<span class="muted">제외</span>':'포함'}</label></td><td class="mono">${esc(i.c)}</td><td>${esc(i.n)}</td><td>${gchip(i.g)}</td><td><span class="chip${i.src==='추가'?' g':''}">${i.src}</span></td><td class="n">${f2(i.bp)}</td><td class="n">${won(i.q)}</td>
+     <td>${i.src==='추가'?`<button class="btn sm" data-edititem="${esc(i.c)}">수정</button> <button class="btn sm" data-delitem="${esc(i.c)}">삭제</button>`:''}</td></tr>`).join('')}
+   </tbody></table></div>
+   <div class="small muted" style="padding:8px 12px">엑셀 기준 품목·수량을 바꾸려면 data/items.json 을 갱신하세요 (README 참고).</div></section>`;
+}
+async function saveItem(){
+  const F=S.form;const code=(F.c||'').trim();
+  if(!code||!F.n||!F.g||!(+F.bp>0)){toast('품번·품명·그룹·기준단가를 넣으세요');return}
+  if(!F.edit&&S.all.some(i=>i.c===code&&i.src!=='추가')){toast('이미 있는 품번입니다. 제외된 품목이면 목록에서 포함으로 바꾸세요');return}
+  const s=F.sup.filter(x=>+x.usd>0).map(x=>{const krw=x.code==='유창';return [x.code,krw?0:+x.usd,krw?+x.usd:0,x.mode==='own'?(+x.pk||0):0,(+x.share||0)/100]});
+  if(!s.length){toast('수입단가를 하나 이상 넣으세요');return}
+  const doc={c:code,n:F.n.trim(),g:F.g.trim(),rep:(F.rep||F.n.split(' [')[0]).trim(),bp:+F.bp,ls:null,fd:null,q:+F.q||0,sv:0,bx:0,s,at:new Date().toISOString()};
+  const ownNoPk=F.sup.some(x=>x.mode==='own'&&!(+x.pk>0));
+  try{await S.db.doc('added/'+code).set(doc);S.added[code]=doc;S.form=null;buildItems();render();toast(ownNoPk?'저장했습니다 · 포장비가 비어 있는 당사 포장은 유사품목 평균으로 추정합니다':'저장했습니다')}catch(e){toast('저장 실패: '+(e.message||e))}
+}
+async function setExcluded(code,on){
+  const next=new Set(S.excluded);on?next.add(code):next.delete(code);
+  try{await S.db.doc('meta/items').set({excluded:[...next]});S.excluded=[...next];buildItems();render()}catch(e){toast('저장 실패')}
+}
+/* ===== 이벤트 ===== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-sort],tr.click,[data-act],[data-goflag],[data-mixcode],[data-pkst],[data-pkman],[data-icdel],[data-supdel],[data-edititem],[data-delitem]');if(!t)return;
+  if(t.dataset.tab){e.preventDefault();S.tab=t.dataset.tab;S.open=null;render();return}
+  if(t.dataset.sort){S.filt.dir=S.filt.sort===t.dataset.sort?-S.filt.dir:-1;S.filt.sort=t.dataset.sort;render();return}
+  if(t.dataset.goflag){e.preventDefault();S.tab='items';S.filt.flag=t.dataset.goflag;render();return}
+  if(t.dataset.mixcode){e.preventDefault();S.tab='mix';S.mix.code=t.dataset.mixcode;S.mix.g='';render();return}
+  if(t.dataset.pkst!==undefined){setPack('status',S.open,t.dataset.pkst||null);return}
+  if(t.dataset.pkman){const v=$('#pkman').value;setPack('manual',S.open,v===''?null:+v);return}
+  if(t.dataset.icdel){editScen(sc=>delete sc.itemCond[t.dataset.icdel]);render();return}
+  if(t.dataset.supdel!==undefined){S.form.sup.splice(+t.dataset.supdel,1);render();return}
+  if(t.dataset.edititem){const a=S.added[t.dataset.edititem];S.form={c:a.c,n:a.n,g:a.g,rep:a.rep,bp:a.bp,q:a.q,edit:true,sup:a.s.map(x=>({code:x[0],usd:x[1]||x[2],share:Math.round(x[4]*100),mode:x[3]>0?'own':'vendor',pk:x[3]||''}))};render();window.scrollTo(0,0);return}
+  if(t.dataset.delitem){confirmDlg(`추가 품목 ${t.dataset.delitem} 을(를) 삭제할까요?`,async()=>{const c=t.dataset.delitem;try{await S.db.doc('added/'+c).delete()}catch(e){}delete S.added[c];buildItems();render()});return}
+  if(t.matches('tr.click')){if(e.target.closest('input,button,label,select'))return;S.open=S.open===t.dataset.code?null:t.dataset.code;render();return}
+  const a=t.dataset.act;
+  if(a==='save')saveScen();
+  if(a==='copy')copyScen();
+  if(a==='del')confirmDlg(`「${scen().name}」 시나리오를 삭제할까요?`,delScen);
+  if(a==='resetShares'){editScen(sc=>sc.shares={});render()}
+  if(a==='newItem'){S.form=blankForm();render()}
+  if(a==='cancelItem'){S.form=null;render()}
+  if(a==='supAdd'){S.form.sup.push({code:'SIP',usd:'',share:0,mode:'vendor',pk:''});render()}
+  if(a==='saveItem')saveItem();
+  if(a==='normMix'||a==='cheapMix'||a==='resetMix'){const it=S.items.find(i=>i.c===S.mix.code);const r=calcItem(it,scen());
+    editScen(sc=>{if(a==='resetMix'){delete sc.shares[it.c];return}
+      const m={};if(a==='normMix'){const s=r.rows.filter(x=>x.cost!=null).reduce((p,x)=>p+x.share,0)||1;r.rows.forEach(x=>m[x.code]=x.cost!=null?x.share/s:0)}
+      else{const best=r.rows.filter(x=>x.cost!=null).sort((p,q)=>p.cost-q.cost)[0];r.rows.forEach(x=>m[x.code]=x===best?1:0)}
+      sc.shares[it.c]=m});render()}
+});
+function setPath(o,path,v){const k=path.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k.at(-1)]=v}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='scenSel'){if(S.dirty)toast('저장하지 않은 조건은 사라졌습니다');loadScen(t.value);return}
+  if(t.id==='fG'){S.filt.g=t.value;render();return}
+  if(t.id==='fF'){S.filt.flag=t.value;render();return}
+  if(t.id==='mG'){S.mix.g=t.value;S.mix.code=null;render();return}
+  if(t.id==='mC'){S.mix.code=t.value;render();return}
+  if(t.dataset.ff){setPath(S.form,t.dataset.ff,t.value);if(t.dataset.ff.endsWith('.mode'))render();return}
+  if(t.dataset.excl){setExcluded(t.dataset.excl,!t.checked);return}
+  if(t.dataset.cmp){const id=t.dataset.cmp;if(t.checked){if(S.cmp.length>=4){t.checked=false;toast('최대 4개까지 비교합니다');return}S.cmp.push(id)}else S.cmp=S.cmp.filter(x=>x!==id);render();return}
+  if(t.dataset.ic){const code=t.dataset.code,k=t.dataset.ic,v=t.value===''?0:+t.value/100;editScen(sc=>{const o={...(sc.itemCond[code]||{})};if(v)o[k]=v;else delete o[k];if(Object.keys(o).length)sc.itemCond[code]=o;else delete sc.itemCond[code]});render();toast('품목 조건 반영 · 저장을 눌러 남기세요');return}
+  if(t.dataset.pmode){const sup=t.dataset.pmode,c=S.open;editScen(sc=>{const m={...(sc.packMode[c]||{})};const it=S.items.find(i=>i.c===c),def=it.s.find(x=>x[0]===sup)[3]>0?'own':'vendor';if(t.value===def)delete m[sup];else m[sup]=t.value;if(Object.keys(m).length)sc.packMode[c]=m;else delete sc.packMode[c]});render();toast('포장 방식 반영 · 저장을 눌러 남기세요');return}
+  if(t.dataset.yb){const k=t.dataset.yb,v=t.type==='checkbox'?t.checked:t.tagName==='SELECT'?t.value:(t.value===''?0:+t.value*(t.dataset.pct==='1'?0.01:1));editScen(sc=>sc.yb[k]=v);render();return}
+  if(S.tab==='cond'){
+    const v=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?null:+t.value*(t.dataset.pct==='1'?0.01:1)):t.value;
+    editScen(sc=>{
+      if(t.id==='cName')sc.name=v||'이름 없음';else if(t.id==='cDesc')sc.desc=v;
+      else if(t.dataset.supRate){if(t.value==='')delete sc.extraRate[t.dataset.supRate];else sc.extraRate[t.dataset.supRate]=+t.value/100}
+      else if(t.dataset.supUp){if(t.value==='')delete sc.supplierCostUp[t.dataset.supUp];else sc.supplierCostUp[t.dataset.supUp]=+t.value/100}
+      else if(t.dataset.grp){const k=t.dataset.grp,g=t.dataset.g;if(t.value==='')delete sc[k][g];else sc[k][g]=+t.value/100}
+      else if(t.id){sc[t.id]=v??0}
+    });render();return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  const refocus=id=>{const q=$('#'+id);if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}};
+  if(t.id==='fQ'){S.filt.q=t.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{render();refocus('fQ')},250);return}
+  if(t.id==='mq'){S.mq=t.value;clearTimeout(S.qt);S.qt=setTimeout(()=>{render();refocus('mq')},250);return}
+  if(t.dataset.mix){const it=S.items.find(i=>i.c===S.mix.code),r=calcItem(it,scen());editScen(sc=>{const m={};r.rows.forEach(x=>m[x.code]=x.share);m[t.dataset.mix]=+t.value/100;sc.shares[it.c]=m});clearTimeout(S.mt);S.mt=setTimeout(render,120)}
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==S.tab){S.tab=h;render()}});
+function confirmDlg(msg,ok){const box=document.createElement('div');box.className='dlg';box.innerHTML=`<div><p>${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-x="n">취소</button><button class="btn p" data-x="y">확인</button></div></div>`;
+  document.body.appendChild(box);box.querySelector('[data-x=n]').onclick=()=>box.remove();box.querySelector('[data-x=y]').onclick=()=>{box.remove();ok()};}
+
+/* ===== DB ===== */
+async function saveScen(){
+  if(!S.db){toast('저장할 수 없습니다 (로그인 필요)');return}
+  try{await S.db.doc('scenarios/'+S.sid).set(clone({...scen(),updatedAt:new Date().toISOString()}));S.dirty=false;toast('저장했습니다');render()}catch(err){toast('저장 실패: '+(err.message||err))}
+}
+function copyScen(){const id='s'+Date.now().toString(36),sc=clone(scen());sc.name=sc.name+' (복사)';sc.createdAt=new Date().toISOString();S.scens[id]=sc;S.sid=id;S.dirty=true;render();toast('복사본을 만들었습니다 · 저장을 눌러 남기세요')}
+async function delScen(){const id=S.sid;try{if(S.db)await S.db.doc('scenarios/'+id).delete()}catch(e){}delete S.scens[id];S.sid=Object.keys(S.scens)[0];S.dirty=false;render()}
+async function setPack(kind,code,val){
+  if(!S.db){toast('저장할 수 없습니다');return}
+  const next=clone(S.pack);if(val==null)delete next[kind][code];else next[kind][code]=val;
+  try{await S.db.doc('meta/pack').set(next);S.pack=next;buildPack();render();toast('포장비 정보를 저장했습니다')}catch(e){toast('저장 실패')}
+}
+function normScen(v){const d=clone(DEFAULT_SCEN);return {...d,...v,extraRate:v.extraRate||{},groupPriceUp:v.groupPriceUp||{},groupCostUp:v.groupCostUp||{},groupQtyUp:v.groupQtyUp||{},supplierCostUp:v.supplierCostUp||{},shares:v.shares||{},packMode:v.packMode||{},itemCond:v.itemCond||{},yb:{...YB0,...(v.yb||{})}}}
+function loadScen(id){S.sid=id;S.dirty=false;
+  S.db.doc('scenarios/'+id).get().then(d=>{const v=d&&dataOf(d);if(v)S.scens[id]=normScen(v);render()}).catch(()=>render());}
+const dataOf=d=>typeof d.data==='function'?d.data():d.data;
+function renderAcct(st){
+  const el=$('#acct');if(!el)return;
+  if(st.mode==='local'){el.innerHTML='<span class="chip w" title="firebase-config.js 를 채우면 공유 저장으로 바뀝니다">로컬 저장</span>';return}
+  el.innerHTML=st.user?`${esc(st.user.email)} <button class="btn sm" id="btnOut">로그아웃</button>`:'';
+  const b=$('#btnOut');if(b)b.onclick=()=>st.signOut();
+}
+function msg(html){$('#app').innerHTML=`<div class="panel"><div class="empty">${html}</div></div>`}
+async function boot(){
+  const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))S.tab=h;
+  renderTabs();
+  const timer=setTimeout(()=>{if(!S.loaded)msg('데이터를 불러오지 못했습니다. 잠시 후 새로고침하세요.')},15000);
+  let st;
+  try{st=await Store.init()}catch(e){clearTimeout(timer);msg('저장소 연결 오류: '+esc(e.message||e));return}
+  S.store=st;renderAcct(st);
+  if(st.mode==='firebase'&&!st.user){clearTimeout(timer);
+    msg('Google 계정으로 로그인해야 데이터를 볼 수 있습니다.<br><br><button class="btn p" id="btnIn">Google로 로그인</button>');
+    $('#btnIn').onclick=()=>st.signIn().catch(e=>toast('로그인 실패: '+(e.message||e)));return}
+  const db=st.db;S.db=db;
+  try{
+    const [file,ad,scs,pk,mi]=await Promise.all([st.loadBase(),db.collection('added').get(),db.collection('scenarios').get(),db.doc('meta/pack').get().catch(()=>null),db.doc('meta/items').get().catch(()=>null)]);
+    if(!file){clearTimeout(timer);
+      msg('품목 기준 데이터가 아직 없습니다. 처음 한 번 올려야 합니다 (편집 권한 필요).<br><br><button class="btn p" id="btnSeed">기준 데이터와 기존 시나리오 올리기</button>');
+      $('#btnSeed').onclick=async e=>{e.target.disabled=true;try{await st.uploadSeed({base:true,scenarios:!(scs&&scs.length)});location.reload()}catch(err){e.target.disabled=false;toast('올리기 실패: '+(err.code==='permission-denied'?'편집 권한이 없습니다':(err.message||err)))}};
+      return}
+    const docs=a=>(a&&(a.docs||a))||[];
+    S.base=file.items;S.ybBase=file.yb.items;S.info=file.info;
+    for(const d of docs(ad)){const v=dataOf(d);if(v)S.added[v.c||d.id]=v}
+    for(const d of docs(scs)){const v=dataOf(d);if(v)S.scens[d.id]=normScen(v)}
+    const pv=pk&&dataOf(pk);if(pv)S.pack={status:pv.status||{},manual:pv.manual||{}};
+    const mv=mi&&dataOf(mi);if(mv)S.excluded=mv.excluded||[];
+  }catch(err){clearTimeout(timer);
+    msg(err.code==='permission-denied'?'이 계정에는 접근 권한이 없습니다. 관리자에게 권한을 요청하세요.':'불러오기 오류: '+esc(err.message||err));return}
+  if(!Object.keys(S.scens).length)S.scens.base={...clone(DEFAULT_SCEN),createdAt:'0'};
+  S.sid=Object.keys(S.scens).sort((a,b)=>(S.scens[a].createdAt||'').localeCompare(S.scens[b].createdAt||''))[0];
+  buildItems();clearTimeout(timer);S.loaded=true;render();
+}
+boot();
+</script>
+</body>
+</html>
