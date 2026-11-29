@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>유진화스너 품질경영시스템</title>
+<style>
+@font-face{font-family:K;font-weight:400;src:url(fonts/kr400.ttf)}
+@font-face{font-family:K;font-weight:700;src:url(fonts/kr700.ttf)}
+@font-face{font-family:K;font-weight:900;src:url(fonts/kr900.ttf)}
+:root{--navy:#0A1A30;--navy2:#12294A;--blue:#2F80ED;--sky:#6FB6FF;--amber:#F5A623;--txt:#EAF2FF;--mut:#8FA6C6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--navy);font-family:K,sans-serif;color:var(--txt)}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 800px at 75% 20%,#1B3D6B 0%,transparent 60%),radial-gradient(900px 700px at 10% 90%,#10305A 0%,transparent 60%),var(--navy)}
+#grid{position:absolute;inset:-100px;background-image:linear-gradient(rgba(111,182,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(111,182,255,.07) 1px,transparent 1px);background-size:80px 80px}
+.scene{position:absolute;inset:0;padding:110px 140px;opacity:0}
+.a{opacity:0}
+.tag{display:inline-block;font-size:26px;font-weight:700;letter-spacing:.18em;color:var(--sky);border:2px solid rgba(111,182,255,.5);padding:8px 22px;border-radius:40px}
+h1{font-size:120px;font-weight:900;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:76px;font-weight:900;line-height:1.2;letter-spacing:-.02em;margin-top:28px}
+.lead{font-size:38px;color:var(--mut);margin-top:26px;line-height:1.5}
+.am{color:var(--amber)} .sk{color:var(--sky)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bar{position:absolute;left:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--blue),var(--amber))}
+/* cards */
+.row{display:flex;gap:40px;margin-top:70px}
+.card{flex:1;background:rgba(18,41,74,.85);border:1px solid rgba(111,182,255,.25);border-radius:28px;padding:48px 44px}
+.card .n{font-size:30px;font-weight:900;color:var(--amber);letter-spacing:.1em}
+.card .t{font-size:52px;font-weight:900;margin-top:14px}
+.card .d{font-size:32px;color:var(--mut);margin-top:22px;line-height:1.5}
+.big{font-size:150px;font-weight:900;line-height:1;color:var(--amber)}
+.big small{font-size:60px}
+/* flow */
+.flow{display:flex;align-items:stretch;margin-top:80px;gap:0}
+.step{flex:1;text-align:center;position:relative}
+.step .c{width:150px;height:150px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;background:var(--navy2);border:4px solid var(--blue)}
+.step .s{font-size:38px;font-weight:900;margin-top:26px}
+.step .p{font-size:26px;color:var(--mut);margin-top:12px;line-height:1.45}
+.grp{display:flex;margin-top:46px;gap:16px}
+.grp div{text-align:center;font-size:28px;font-weight:700;padding:14px;border-radius:14px}
+.line{position:absolute;top:75px;left:50%;width:100%;height:4px;background:var(--blue);z-index:-1;transform-origin:left}
+/* equipment */
+.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.eq .card{padding:38px 40px}
+.eq .card .t{font-size:42px;margin-top:0}
+.eq .card .d{font-size:28px;margin-top:12px}
+/* chart */
+.chart{display:flex;gap:50px;margin-top:70px}
+.cbox{flex:1;background:rgba(18,41,74,.85);border:1px solid rgba(111,182,255,.25);border-radius:28px;padding:46px 40px}
+.cbox .h{font-size:40px;font-weight:900}
+.cbox .h span{font-size:28px;color:var(--mut);font-weight:400;margin-left:14px}
+.brow{display:flex;align-items:center;margin-top:40px;gap:24px}
+.brow .l{width:130px;flex:none;font-size:30px;color:var(--mut)}
+.brow .b{height:64px;border-radius:12px;width:0}
+.brow .v{font-size:40px;font-weight:900;white-space:nowrap}
+.res{margin-top:44px;font-size:44px;font-weight:900}
+.list{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:28px 50px}
+.li{display:flex;gap:26px;align-items:flex-start;background:rgba(18,41,74,.7);border-left:6px solid var(--amber);border-radius:16px;padding:30px 34px}
+.li b{font-size:40px;font-weight:900;display:block}
+.li span{font-size:28px;color:var(--mut);display:block;margin-top:8px;line-height:1.45}
+.sub{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:36px;font-weight:700}
+.sub span{background:rgba(0,0,0,.55);padding:12px 30px;border-radius:12px}
+</style></head><body>
+<div id="bg"></div><div id="grid"></div>
+
+<!-- S1 intro -->
+<section class="scene center" data-s="0" data-e="7">
+  <div class="a tag" data-d=".3">QUALITY MANAGEMENT SYSTEM</div>
+  <h1 class="a" data-d=".8" style="margin-top:40px">품질로 <span class="am">신뢰</span>를<br>체결합니다</h1>
+  <div class="a lead" data-d="1.6" style="font-size:44px">㈜유진화스너 품질경영시스템</div>
+</section>
+
+<!-- S2 why -->
+<section class="scene" data-s="7" data-e="16">
+  <div class="a tag" data-d=".2">WHY QUALITY</div>
+  <h2 class="a" data-d=".5">사업의 성패를 좌우하는 것,<br>결국 <span class="am">품질</span>입니다</h2>
+  <div class="row">
+    <div class="a card" data-d="1.4"><div class="big"><span data-c="15">15</span>~<span data-c="25">25</span><small>%</small></div><div class="d">매출액 대비 품질비용<br>— 기업이윤의 3~5배</div></div>
+    <div class="a card" data-d="2.2"><div class="big"><small>이탈 </small>-5<small>%</small></div><div class="d">품질불만 고객 이탈률을<br>5%만 줄여도</div></div>
+    <div class="a card" data-d="3.0"><div class="big">+<span data-c="85" data-from="25">85</span><small>%</small></div><div class="d">기업 수익 25~85% 증가<br>고품질 → 브랜드 → 가격 경쟁력</div></div>
+  </div>
+</section>
+
+<!-- S3 principles -->
+<section class="scene" data-s="16" data-e="27">
+  <div class="a tag" data-d=".2">3 PRINCIPLES</div>
+  <h2 class="a" data-d=".5">유진화스너 <span class="sk">품질확보 3원칙</span></h2>
+  <div class="row">
+    <div class="a card" data-d="1.3"><div class="n">원칙 01 · 예방</div><div class="t">처음부터<br>만들지 않는다</div><div class="d">고객 불만의 소지가 있는 불량품은 애초에 만들지 않습니다.</div></div>
+    <div class="a card" data-d="2.3"><div class="n">원칙 02 · 평가</div><div class="t">절대<br>전달하지 않는다</div><div class="d">불량이 나오더라도 고객에게는 절대 보내지 않습니다.</div></div>
+    <div class="a card" data-d="3.3"><div class="n">원칙 03 · 대응</div><div class="t">신속하게<br>조치한다</div><div class="d">만에 하나 문제가 생기면 가장 빠르게 조치합니다.</div></div>
+  </div>
+</section>
+
+<!-- S4 flow -->
+<section class="scene" data-s="27" data-e="40">
+  <div class="a tag" data-d=".2">END-TO-END PROCESS</div>
+  <h2 class="a" data-d=".5">개발부터 시공 현장까지, <span class="am">6단계</span> 품질관리</h2>
+  <div class="flow">
+    <div class="step a" data-d="1.2"><div class="line ln" data-d="1.5"></div><div class="c">1</div><div class="s">개발품질</div><div class="p">도면관리<br>업체 기술평가<br>검사협정서</div></div>
+    <div class="step a" data-d="1.8"><div class="line ln" data-d="2.1"></div><div class="c">2</div><div class="s">제조품질</div><div class="p">검사기준 정립<br>업체 품질육성<br>선적 전 승인</div></div>
+    <div class="step a" data-d="2.4"><div class="line ln" data-d="2.7"></div><div class="c">3</div><div class="s">수입검사</div><div class="p">치수·강성·성능<br>샘플검사<br>경쟁사 비교</div></div>
+    <div class="step a" data-d="3.0"><div class="line ln" data-d="3.3"></div><div class="c">4</div><div class="s">공정검사</div><div class="p">외관·치수<br>이물질·단중<br>포장 품질</div></div>
+    <div class="step a" data-d="3.6"><div class="line ln" data-d="3.9"></div><div class="c">5</div><div class="s">출하검사</div><div class="p">오포장·오사양<br>방지<br>불량반입품 관리</div></div>
+    <div class="step a" data-d="4.2"><div class="c" style="border-color:var(--amber)">6</div><div class="s">고객품질</div><div class="p">고객불만 대응<br>시공현장 조사<br>검사기준 반영</div></div>
+  </div>
+  <div class="grp">
+    <div class="a" data-d="5.0" style="flex:2;background:rgba(47,128,237,.18);color:var(--sky)">예방품질</div>
+    <div class="a" data-d="5.3" style="flex:3;background:rgba(47,128,237,.32)">공장품질</div>
+    <div class="a" data-d="5.6" style="flex:1;background:rgba(245,166,35,.25);color:var(--amber)">시장품질</div>
+  </div>
+</section>
+
+<!-- S5 infra -->
+<section class="scene" data-s="40" data-e="51">
+  <div class="a tag" data-d=".2">INSPECTION INFRA</div>
+  <h2 class="a" data-d=".5">전용 검사실과 전문 장비로<br><span class="sk">Lot별</span> 품질 검사</h2>
+  <div class="eq">
+    <div class="a card" data-d="1.4"><div class="t">치수검사</div><div class="d">버니어캘리퍼스 · 투영기 · 실체현미경<br>두경 · 기장 · 외경</div></div>
+    <div class="a card" data-d="1.8"><div class="t">성능검사</div><div class="d">드릴링 테스트기<br>드릴링 시간 측정</div></div>
+    <div class="a card" data-d="2.2"><div class="t">강성검사</div><div class="d">비커스 경도기 · 비틀림 토오크 테스트기</div></div>
+    <div class="a card" data-d="2.6"><div class="t">내식성검사</div><div class="d">염수분무시험기</div></div>
+    <div class="a card" data-d="3.0"><div class="t">공인기관 검사</div><div class="d">세트앙카 · 웻지앙카</div></div>
+    <div class="a card" data-d="3.4" style="border-color:var(--amber)"><div class="t am">입고 검사 강화</div><div class="d">포장날짜별 · 파렛트별 검사</div></div>
+  </div>
+</section>
+
+<!-- S6 results -->
+<section class="scene" data-s="51" data-e="63">
+  <div class="a tag" data-d=".2">PROVEN RESULTS</div>
+  <h2 class="a" data-d=".5">검사기준 정립 후, <span class="am">드릴링 성능</span>이 달라졌습니다</h2>
+  <div class="chart">
+    <div class="a cbox" data-d="1.2"><div class="h">#8 양날피스<span>평균 드릴링 시간</span></div>
+      <div class="brow"><div class="l">정립 전</div><div class="b" data-w="370" data-d="1.8" style="background:#4A5F80"></div><div class="v"><span data-c="7.38" data-dec="2" data-cd="1.8">7.38</span>초</div></div>
+      <div class="brow"><div class="l">정립 후</div><div class="b" data-w="166" data-d="2.6" style="background:var(--amber)"></div><div class="v am"><span data-c="3.31" data-dec="2" data-cd="2.6">3.31</span>초</div></div>
+      <div class="res a" data-d="3.6">시간 <span class="am">절반 이하</span>로 단축</div></div>
+    <div class="a cbox" data-d="1.6"><div class="h">#14 육각양날 스크류볼트<span>평균 드릴링 시간</span></div>
+      <div class="brow"><div class="l">정립 전</div><div class="b" data-w="370" data-d="2.2" style="background:#4A5F80"></div><div class="v"><span data-c="20.35" data-dec="2" data-cd="2.2">20.35</span>초</div></div>
+      <div class="brow"><div class="l">정립 후</div><div class="b" data-w="220" data-d="3.0" style="background:var(--amber)"></div><div class="v am"><span data-c="12.08" data-dec="2" data-cd="3.0">12.08</span>초</div></div>
+      <div class="res a" data-d="4.0">약 <span class="am">41%</span> 단축</div></div>
+  </div>
+</section>
+
+<!-- S7 improvement -->
+<section class="scene" data-s="63" data-e="74">
+  <div class="a tag" data-d=".2">CONTINUOUS IMPROVEMENT</div>
+  <h2 class="a" data-d=".5">데이터로 찾고, <span class="sk">근본 원인</span>까지 해결합니다</h2>
+  <div class="list">
+    <div class="a li" data-d="1.3"><div><b>통계적 품질 분석</b><span>수입업체 자체 검사결과 비교평가 · 월별 추이관리</span></div></div>
+    <div class="a li" data-d="1.8"><div><b>경쟁사 비교평가</b><span>주요 품목 경쟁사별 드릴링 성능 비교</span></div></div>
+    <div class="a li" data-d="2.3"><div><b>현지 공급사 협업</b><span>중국 협력업체 방문 · 드릴링 테스트 기준 공동 정립</span></div></div>
+    <div class="a li" data-d="2.8"><div><b>재발방지 대책</b><span>혼입 → 바렐 분리 · 이물질 → 선별기 · 봉지 접합기 추가</span></div></div>
+  </div>
+</section>
+
+<!-- S8 customer -->
+<section class="scene" data-s="74" data-e="83">
+  <div class="a tag" data-d=".2">CUSTOMER FIRST</div>
+  <h2 class="a" data-d=".5">현장의 목소리까지<br>품질 기준에 반영합니다</h2>
+  <div class="row">
+    <div class="a card" data-d="1.3"><div class="big"><span data-c="18" data-cd="1.3">18</span><small>가지</small></div><div class="d">사용 주의사항·오용 사례 정리<br>시공 하자를 사전에 예방</div></div>
+    <div class="a card" data-d="2.1"><div class="t">시공현장 조사</div><div class="d">고객불만을 현장에서 확인하고<br>원인을 검사기준에 피드백</div></div>
+    <div class="a card" data-d="2.9"><div class="t">포장 고급화</div><div class="d">주력 품목 포장 사양 개선<br>봉지 터짐·인쇄 지워짐 해결</div></div>
+  </div>
+</section>
+
+<!-- S9 outro -->
+<section class="scene center" data-s="83" data-e="92">
+  <div class="a lead" data-d=".3" style="font-size:46px;color:var(--txt)">만들지 않고 · 보내지 않고 · 빠르게 조치합니다</div>
+  <h1 class="a" data-d="1.2" style="margin-top:40px;font-size:140px">㈜유진화스너</h1>
+  <div class="a tag" data-d="2.0" style="margin-top:46px;font-size:30px">품질로 신뢰를 체결합니다</div>
+</section>
+
+<div class="sub"><span id="sub"></span></div>
+<div class="bar" id="bar"></div>
+
+<script>
+const DUR=92;
+const SUBS=[
+[0.5,6.5,"건축 현장을 하나로 잇는 작은 나사 하나, 그 안에 유진화스너의 약속이 담겨 있습니다."],
+[7.5,15.5,"품질비용은 매출의 15~25%. 고객 이탈을 5%만 줄여도 수익은 최대 85%까지 늘어납니다."],
+[16.5,26.5,"그래서 유진화스너는 세 가지 원칙을 지킵니다. 만들지 않고, 보내지 않고, 빠르게 조치합니다."],
+[27.5,39.5,"개발부터 제조, 수입·공정·출하 검사, 그리고 시공 현장까지. 6단계로 품질을 관리합니다."],
+[40.5,50.5,"전용 검사실과 전문 장비로 치수·성능·강성·내식성을 Lot별로 검사합니다."],
+[51.5,62.5,"검사 기준을 새로 세운 뒤, 드릴링 시간은 절반 이하로, 대형 볼트도 약 41% 빨라졌습니다."],
+[63.5,73.5,"데이터로 문제를 찾고, 협력업체와 함께 근본 원인까지 해결합니다."],
+[74.5,82.5,"현장의 오용 사례까지 정리해, 시공 하자를 미리 막습니다."],
+[83.5,91.5,"품질로 신뢰를 체결합니다. ㈜유진화스너."]];
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const scenes=[...document.querySelectorAll('.scene')];
+function render(t){
+  document.getElementById('grid').style.transform=`translate(${-(t*6)%80}px,${-(t*3)%80}px)`;
+  document.getElementById('bar').style.width=(t/DUR*100)+'%';
+  for(const s of scenes){
+    const st=+s.dataset.s,en=+s.dataset.e,lt=t-st;
+    let o=Math.min(ease(lt/.5),ease((en-t)/.5));
+    if(t<st||t>en)o=0;
+    s.style.opacity=o;
+    s.style.transform=`scale(${1+0.02*Math.max(0,Math.min(1,lt/(en-st)))})`;
+    s.querySelectorAll('.a').forEach(el=>{const p=ease((lt-(+el.dataset.d||0))/.7);el.style.opacity=p;el.style.transform=`translateY(${(1-p)*40}px)`});
+    s.querySelectorAll('.b').forEach(el=>{const p=ease((lt-(+el.dataset.d))/1.0);el.style.width=(p*el.dataset.w)+'px'});
+    s.querySelectorAll('.ln').forEach(el=>{const p=ease((lt-(+el.dataset.d))/.6);el.style.transform=`scaleX(${p})`});
+    s.querySelectorAll('[data-c]').forEach(el=>{
+      const p0=el.closest('.a');const d=el.dataset.cd!=null?+el.dataset.cd:(+(p0&&p0.dataset.d)||0);
+      const p=ease((lt-d)/1.2),to=+el.dataset.c,fr=el.dataset.from!=null?+el.dataset.from:0,dec=+(el.dataset.dec||0);
+      el.textContent=(fr+(to-fr)*p).toFixed(dec)});
+  }
+  const cur=SUBS.find(x=>t>=x[0]&&t<=x[1]);
+  const se=document.getElementById('sub');se.textContent=cur?cur[2]:'';se.style.display=cur?'inline-block':'none';
+}
+window.render=render;window.DUR=DUR;
+document.fonts.ready.then(()=>{window.READY=true});
+if(!/render/.test(location.search)){const t0=performance.now();(function loop(){render(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(loop)})()}
+</script>
+</body></html>
