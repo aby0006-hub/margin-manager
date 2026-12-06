@@ -4,3 +4,4 @@
 |---|---|---|---|---|
 | 2026-11-23 | https://claude.ai/artifact/DiDZAdZ5951MFAZa5cdLNv | DiDZAdZ5951MFAZa5cdLNv | weekly/2026-11-23.md | weekly/draft/2026-11-23.md |
 | 2026-11-30 | https://claude.ai/artifact/HABF4j1bdLMmEiSbC5urxK | HABF4j1bdLMmEiSbC5urxK | weekly/2026-11-30.md | weekly/draft/2026-11-30.md |
+| 2026-12-07 | https://claude.ai/artifact/Bya5RV4mkw4CYD6PKn2F3Q | Bya5RV4mkw4CYD6PKn2F3Q | weekly/2026-12-07.md | weekly/draft/2026-12-07.md |
